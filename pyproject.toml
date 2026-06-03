@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ctrader-client"
+version = "0.1.0"
+description = "Async Python client for the cTrader Open API (Twisted, Protobuf over TCP)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Deepali", email = "deepali@example.com" }]
+keywords = ["ctrader", "trading", "open-api", "twisted", "fintech", "xauusd"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Framework :: Twisted",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "ctrader-open-api>=0.9.2",
+    "twisted>=24.3.0",
+    "protobuf>=3.20.1",
+    "python-dotenv>=1.0",
+    "service-identity>=24.0",
+    "pyOpenSSL>=24.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+    "pytest-twisted>=1.14",
+    "ruff>=0.6",
+    "build>=1.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/DeepaliCS/ctrader-client"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ctrader"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
