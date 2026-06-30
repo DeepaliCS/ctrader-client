@@ -1,4 +1,5 @@
 import os
+import json
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
@@ -345,3 +346,33 @@ class CTraderClient:
     @staticmethod
     def _on_error(failure) -> None:
         print(f"[CTraderClient] Error: {failure}")
+
+
+    @classmethod
+    def from_account_name(cls, account_name: str) -> "CTraderClient":
+        """Build credentials for a specific named account from CTRADER_ACCOUNTS JSON env var."""
+        accounts_json = os.getenv("CTRADER_ACCOUNTS", "{}")
+        accounts = json.loads(accounts_json)
+
+        if account_name not in accounts:
+            raise ValueError(f"Account '{account_name}' not found in CTRADER_ACCOUNTS. Available: {list(accounts.keys())}")
+
+        acc = accounts[account_name]
+        host = EndPoints.PROTOBUF_LIVE_HOST if acc.get("live", False) else EndPoints.PROTOBUF_DEMO_HOST
+
+        credentials = Credentials(
+            client_id=acc["client_id"],
+            client_secret=acc["client_secret"],
+            access_token=acc["access_token"],
+            account_id=int(acc["account_id"]),
+            host=host,
+            port=EndPoints.PROTOBUF_PORT,
+        )
+        return cls(credentials)
+
+    @staticmethod
+    def list_available_accounts() -> list[str]:
+        """Returns all account nicknames available in CTRADER_ACCOUNTS — useful for populating a dropdown."""
+        accounts_json = os.getenv("CTRADER_ACCOUNTS", "{}")
+        accounts = json.loads(accounts_json)
+        return list(accounts.keys())
